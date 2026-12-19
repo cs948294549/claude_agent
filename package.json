@@ -1,0 +1,26 @@
+{
+  "name": "claude-agent",
+  "version": "1.0.0",
+  "description": "HTTP SSE Agent 服务，调用 Claude CLI 进程并流式返回响应",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "keywords": [
+    "claude",
+    "agent",
+    "sse",
+    "netops"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

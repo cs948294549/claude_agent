@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "network_mcp": {
+      "type": "http",
+      "url": "http://your-mcp-host/api/mcp",
+      "headers": {
+        "Authorization": "Bearer your_token_here"
+      }
+    }
+  }
+}
