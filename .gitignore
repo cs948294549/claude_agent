@@ -3,3 +3,4 @@ logs/
 error.log
 .env
 *.log
+mcp-config.json
