@@ -6,3 +6,4 @@ error.log
 *.log
 mcp-config.json
 .DS_Store
+package-lock.json
