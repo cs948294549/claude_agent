@@ -115,6 +115,15 @@ class ClaudeProcessManager {
 
     claudeProcess.on('exit', (code) => {
       logger.info(`${traceTag}Claude process exited for session ${sessionId} (code: ${code})`);
+      // flush 进程退出时 outputBuffer 里可能还有最后一行（无尾部换行）
+      if (outputBuffer.trim()) {
+        try {
+          this.handleStreamJson(sessionId, JSON.parse(outputBuffer), handlers);
+        } catch (error) {
+          logger.error(`${traceTag}Error parsing remaining buffer for session ${sessionId}: ${error.message}`);
+        }
+        outputBuffer = '';
+      }
       finish();
       handlers.onDone();
     });
