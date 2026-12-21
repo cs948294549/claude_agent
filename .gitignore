@@ -1,6 +1,8 @@
 node_modules/
 logs/
+data/
 error.log
 .env
 *.log
 mcp-config.json
+.DS_Store

@@ -38,8 +38,7 @@ class ClaudeProcessManager {
       args.push('--session-id', crypto.randomUUID());
     }
 
-    const mcpConfigPath = this.config.mcpConfigPath ||
-                           path.join(__dirname, '../../mcp-config.json');
+    const mcpConfigPath = '/app/mcp-config.json';
     args.push('--mcp-config', mcpConfigPath);
 
     if (this.config.thinkingEffort) {

@@ -22,7 +22,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # 安装 Node.js 依赖
-RUN npm ci --only=production
+RUN npm install --omit=dev
 
 # 安装 Claude CLI
 RUN npm install -g @anthropic-ai/claude-code

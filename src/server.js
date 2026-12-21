@@ -21,7 +21,6 @@ class ClaudeAgentServer {
       thinkingEffort: this.config.thinkingEffort,
       claudeApiKey: this.config.claudeApiKey,
       claudeIdleTimeout: this.config.claudeIdleTimeout,
-      mcpConfigPath: this.config.mcpConfigPath
     });
 
     this.setupMiddleware();
@@ -37,7 +36,7 @@ class ClaudeAgentServer {
       thinkingEffort: process.env.CLAUDE_THINKING_EFFORT || 'high',
       claudeApiKey: process.env.CLAUDE_API_KEY,
       claudeIdleTimeout: parseInt(process.env.CLAUDE_IDLE_TIMEOUT) || 120000,
-      mcpConfigPath: process.env.MCP_CONFIG_PATH || '/app/mcp-config.json',
+      mcpConfigPath: '/app/mcp-config.json',
 
       sessionTimeout: parseInt(process.env.SESSION_TIMEOUT) || 1800000,
       workspaceBasePath: process.env.WORKSPACE_BASE_PATH || '/app/workspace',

@@ -1,0 +1,343 @@
+<mxfile host="Electron" agent="Claude" pages="3">
+  <diagram id="idc-online-flow" name="上线机房数据流">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1200" pageHeight="1160" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="caller" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="调用方&lt;br&gt;提交任务：上线机房 X" vertex="1">
+          <mxGeometry height="50" width="300" x="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="p_recv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="① 平台接收任务 POST /tasks" vertex="1">
+          <mxGeometry height="50" width="300" x="340" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="tl" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="② TeamLeader 服务（容器）&lt;br&gt;新建一个 session，拆解任务 / 生成 todo-list" vertex="1">
+          <mxGeometry height="70" width="300" x="340" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="create" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="③ TeamLeader 调平台接口&lt;br&gt;POST /agents/members 创建 4 个 Member session" vertex="1">
+          <mxGeometry height="70" width="300" x="340" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="p_create" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="④ 平台在对应 Agent 服务上创建 4 个 session&lt;br&gt;返回各自 session_id" vertex="1">
+          <mxGeometry height="60" width="300" x="340" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="sched" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="⑤ 平台按 todo 依赖调度（ready 才派发）" vertex="1">
+          <mxGeometry height="50" width="300" x="340" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="asset" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="资产agent&lt;br&gt;资产采购 / 登记&lt;br&gt;（T1，无依赖，先派发）" vertex="1">
+          <mxGeometry height="80" width="210" x="40" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="net" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="网络agent&lt;br&gt;网络设备配置&lt;br&gt;（T2，T1 done 后派发）" vertex="1">
+          <mxGeometry height="80" width="210" x="290" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="srv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="服务器agent&lt;br&gt;服务器配置&lt;br&gt;（T3，T1 done 后派发）" vertex="1">
+          <mxGeometry height="80" width="210" x="540" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="kb" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="客服（知识库）agent&lt;br&gt;知识库更新&lt;br&gt;（T4，T2/T3 done 后派发）" vertex="1">
+          <mxGeometry height="80" width="210" x="790" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="notify" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="⑥ 平台收到 member done → 更新 todo 状态、记 Interaction" vertex="1">
+          <mxGeometry height="60" width="300" x="340" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="summary" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="⑦ 全部 todo done → 唤醒 TeamLeader 汇总" vertex="1">
+          <mxGeometry height="60" width="300" x="340" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="final" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="⑧ 平台返回最终结果&lt;br&gt;回收各 session（容器常驻）" vertex="1">
+          <mxGeometry height="60" width="300" x="340" y="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="store" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" value="平台落库（Interaction）&lt;br&gt;任务 / todo 状态 / session 关系&lt;br&gt;所有指令、结果、通知&lt;br&gt;（不存 Member 内部执行过程）" vertex="1">
+          <mxGeometry height="100" width="280" x="820" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="caller" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="p_recv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="p_recv" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="tl" value="在 TeamLeader 服务上新建 session 并转发">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="tl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="create" value="拆解完成">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="create" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="p_create" value="按 role 路由到对应 Agent 服务">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="p_create" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="sched" value="返回 session_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="sched" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="asset">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="620" />
+              <mxPoint x="145" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="sched" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="net">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="620" />
+              <mxPoint x="395" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="sched" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="srv">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="620" />
+              <mxPoint x="645" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="sched" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="kb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="620" />
+              <mxPoint x="895" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="asset" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="notify">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="145" y="780" />
+              <mxPoint x="490" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="net" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="notify">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="395" y="780" />
+              <mxPoint x="490" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="srv" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="notify">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="645" y="780" />
+              <mxPoint x="490" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="kb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="notify">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="895" y="780" />
+              <mxPoint x="490" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="notify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="summary">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="summary" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="final" value="汇总结果">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="notify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="store" value="写 Interaction">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="todo-multi-submit" name="todo 多次提交调度">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1100" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="TeamLeader 第一次提交 v1（base_version=0）&lt;br&gt;add T1~T4，落库 version=1" vertex="1">
+          <mxGeometry height="70" width="360" x="80" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 资产采购登记&lt;br&gt;deps=[]" vertex="1">
+          <mxGeometry height="60" width="160" x="180" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="T2 网络设备配置&lt;br&gt;deps=[T1]" vertex="1">
+          <mxGeometry height="60" width="160" x="40" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="T3 服务器配置&lt;br&gt;deps=[T1]" vertex="1">
+          <mxGeometry height="60" width="160" x="320" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="T4 更新知识库&lt;br&gt;deps=[T2,T3]" vertex="1">
+          <mxGeometry height="60" width="160" x="180" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="sum1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="v1 全部 done&lt;br&gt;唤醒 TeamLeader 汇总" vertex="1">
+          <mxGeometry height="60" width="220" x="560" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="TeamLeader 第二次提交 v2（base_version=1）&lt;br&gt;add T5~T7，落库 version=2（共 7 条）" vertex="1">
+          <mxGeometry height="70" width="360" x="80" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="T5 监控接入&lt;br&gt;deps=[T1]（T1 已 done → 立即 ready）" vertex="1">
+          <mxGeometry height="60" width="240" x="140" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="T6 上线验收测试&lt;br&gt;deps=[T5]" vertex="1">
+          <mxGeometry height="60" width="160" x="180" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="T7 更新运维文档&lt;br&gt;deps=[T4,T6]" vertex="1">
+          <mxGeometry height="60" width="160" x="180" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="sum2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="T1~T7 全部 done&lt;br&gt;唤醒 TeamLeader 汇总 → 返回调用方 → 回收 session" vertex="1">
+          <mxGeometry height="70" width="280" x="120" y="1020" as="geometry" />
+        </mxCell>
+        <mxCell id="be1" edge="1" parent="1" source="v1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t1" value="ready={T1}">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be2" edge="1" parent="1" source="t1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t2" value="T1 done → ready={T2,T3}">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="260" y="250" />
+              <mxPoint x="120" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be3" edge="1" parent="1" source="t1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t3" value="并行派发">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="260" y="250" />
+              <mxPoint x="400" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be4" edge="1" parent="1" source="t2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t4" value="T2、T3 done → ready={T4}">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="120" y="380" />
+              <mxPoint x="260" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be5" edge="1" parent="1" source="t3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="380" />
+              <mxPoint x="260" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be6" edge="1" parent="1" source="t4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="sum1" value="T4 done">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be7" edge="1" parent="1" source="sum1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="670" y="510" />
+              <mxPoint x="260" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be8" edge="1" parent="1" source="v2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t5" value="ready={T5}">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be9" edge="1" parent="1" source="t5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t6" value="T5 done → ready={T6}">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be10" edge="1" parent="1" source="t6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t7" value="T6 done → ready={T7}">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be11" edge="1" parent="1" source="t7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="sum2" value="T7 done">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="agent-platform-arch" name="整体架构">
+    <mxGraphModel dx="1667" dy="906" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="caller" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="调用方&lt;br&gt;提交任务 POST /tasks" vertex="1">
+          <mxGeometry height="60" width="200" x="110" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="platform" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" value="Agent 管理平台（服务，暴露 IP:PORT）" vertex="1">
+          <mxGeometry height="680" width="340" x="40" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="p_api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" value="API 服务&lt;br&gt;/tasks · /agents/members · /tasks/{id}/todos" vertex="1">
+          <mxGeometry height="60" width="300" x="60" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="p_sched" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" value="调度器&lt;br&gt;ready 计算 / DAG 依赖 / 并发上限" vertex="1">
+          <mxGeometry height="60" width="300" x="60" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="p_route" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" value="session 路由&lt;br&gt;role → IP:PORT · session_id resume" vertex="1">
+          <mxGeometry height="60" width="300" x="60" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="p_store" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" value="状态存储&lt;br&gt;Task / Todo（version 快照）&lt;br&gt;Session 关系 / Interaction" vertex="1">
+          <mxGeometry height="90" width="300" x="60" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="p_note" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;" value="平台不存 Member 内部执行过程" vertex="1">
+          <mxGeometry height="40" width="300" x="60" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="tl_box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" value="TeamLeader 容器（Docker，常驻，暴露 IP:PORT）" vertex="1">
+          <mxGeometry height="300" width="380" x="560" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="tl_svc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" value="claude_agent 服务&lt;br&gt;POST /agent/chat（SSE）" vertex="1">
+          <mxGeometry height="50" width="340" x="580" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="tl_sess" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" value="Session（每任务一个，resume 保持上下文）" vertex="1">
+          <mxGeometry height="50" width="340" x="580" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="tl_mcp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" value="mcp-config.json&lt;br&gt;（MCP servers）" vertex="1">
+          <mxGeometry height="50" width="160" x="580" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="tl_skill" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" value="skills/&lt;br&gt;（只读挂载）" vertex="1">
+          <mxGeometry height="50" width="160" x="760" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="ag_box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" value="Agent 容器（Docker，按角色 ×N：网络 / 服务器 / 资产 / 知识库，各自暴露 IP:PORT）" vertex="1">
+          <mxGeometry height="300" width="380" x="560" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="ag_svc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="claude_agent 服务&lt;br&gt;POST /agent/chat（SSE）" vertex="1">
+          <mxGeometry height="50" width="340" x="580" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="ag_sess" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="Session（多任务共存，session_id 隔离）" vertex="1">
+          <mxGeometry height="50" width="340" x="580" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="ag_mcp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" value="mcp-config.json&lt;br&gt;（按角色配置）" vertex="1">
+          <mxGeometry height="50" width="160" x="580" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="ag_skill" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" value="skills/&lt;br&gt;（按角色配置）" vertex="1">
+          <mxGeometry height="50" width="160" x="760" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="deps_box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" value="运行时依赖（容器外）" vertex="1">
+          <mxGeometry height="680" width="320" x="1120" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" value="MCP Servers&lt;br&gt;network_mcp 等（HTTP）" vertex="1">
+          <mxGeometry height="120" width="280" x="1140" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="claude_api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" value="Claude API&lt;br&gt;（CLAUDE_API_KEY）" vertex="1">
+          <mxGeometry height="120" width="280" x="1140" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="deps_note" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;" value="CLI 启动时读取容器内&lt;br&gt;mcp-config.json / skills" vertex="1">
+          <mxGeometry height="60" width="280" x="1140" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="ae1" edge="1" parent="1" source="caller" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="platform">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae2" edge="1" parent="1" source="platform" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.2206;entryX=0;entryY=0.5;" target="tl_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae3" edge="1" parent="1" source="platform" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.7794;entryX=0;entryY=0.5;" target="ag_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae4" edge="1" parent="1" source="tl_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;exitX=0;exitY=0.2667;entryX=1;entryY=0.5;" target="p_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae5" edge="1" parent="1" source="tl_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.2206;" target="deps_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae6" edge="1" parent="1" source="ag_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.7794;" target="deps_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=#ffffff;align=center;fontSize=11;" value="回平台 API：&lt;br&gt;创建 member / 提交 todo-list" vertex="1">
+          <mxGeometry height="40" width="170" x="385" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=#ffffff;align=center;fontSize=11;" value="按 role 查 IP:PORT&lt;br&gt;新建 TeamLeader session" vertex="1">
+          <mxGeometry height="40" width="170" x="385" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=#ffffff;align=center;fontSize=11;" value="按 role 查 IP:PORT&lt;br&gt;派发 todo / 持 SSE 等 done" vertex="1">
+          <mxGeometry height="40" width="170" x="385" y="605" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl4" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=#ffffff;align=center;fontSize=11;" value="读 mcp-config / skills&lt;br&gt;调 MCP 与 Claude" vertex="1">
+          <mxGeometry height="40" width="170" x="945" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=#ffffff;align=center;fontSize=11;" value="同上" vertex="1">
+          <mxGeometry height="30" width="170" x="945" y="605" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
