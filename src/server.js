@@ -105,7 +105,7 @@ class ClaudeAgentServer {
     logger.info(`[${trace_id}] chat session=${session.sessionId} message=${message.trim().substring(0, 80)}`);
 
     // SSE 响应头
-    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
     res.setHeader('X-Session-Id', session.sessionId);
