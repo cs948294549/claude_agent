@@ -41,6 +41,9 @@ class ClaudeProcessManager {
       const fs = require('fs');
       if (fs.existsSync(systemPromptFile)) {
         args.push('--system-prompt-file', systemPromptFile);
+        logger.info(`${traceTag}Using system prompt: ${systemPromptFile}`);
+      } else {
+        logger.warn(`${traceTag}System prompt file not found: ${systemPromptFile}`);
       }
 
       if (this.config.thinkingEffort) {
