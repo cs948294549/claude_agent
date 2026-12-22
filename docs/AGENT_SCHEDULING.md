@@ -41,6 +41,7 @@ CREATE TABLE agent_endpoints (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     role VARCHAR(32) NOT NULL,
     label VARCHAR(64) NOT NULL,
+    description TEXT DEFAULT NULL,
     endpoint VARCHAR(128) NOT NULL,
     auth_token VARCHAR(255) DEFAULT NULL,
     max_concurrent INT NOT NULL DEFAULT 5,
@@ -56,13 +57,14 @@ CREATE TABLE agent_endpoints (
 |---|---|
 | `role` | 路由键，TeamLeader 调 `create_member` 只给 role，平台查这张表拿地址 |
 | `label` | 中文名，前端展示（`network` → 网络agent） |
+| `description` | 这个角色能干什么，启用中的角色连 role+description 一起写进发给 TeamLeader 的任务消息，它据此决定拆解和分派 |
 | `endpoint` | 容器地址，派发和创建 session 都按它调 |
 | `auth_token` | 容器 `AGENT_AUTH_TOKEN` 非空时，平台调容器要带这个 |
 | `max_concurrent` | 调度器的角色级并发闸门 |
 | `todo_timeout` | 看门狗判超时的依据，覆盖全局 1800 秒 |
 | `enable` | 容器维护期间置 0，调度器跳过该角色 |
 
-**不建的字段**：`responsibility`（职责由 TeamLeader 传，不静态配置）、`health_status`（没有后台探活线程写它）。
+**不建的字段**：`health_status`（没有后台探活线程写它）。
 
 ### 2.2 agent_tasks —— 任务表
 
@@ -251,6 +253,19 @@ main.py 启动
 ```
 
 ### 3.4 派发消息的组成
+
+发给 TeamLeader 的首条任务消息（`build_task_message`）包含：任务 ID、TeamLeader session ID、任务内容、**可用成员角色**、工作方式。其中角色清单由平台从 `agent_endpoints` 读启用中的记录动态拼出：
+
+```
+【可用成员角色】
+- network（网络agent）：网络设备配置、互联、IP 规划，可查询设备并提交变更工单
+- server（服务器agent）：服务器安装、基础配置、纳管
+（以上是平台已登记的角色，create_member 的 role 只能从这里面选，没有合适的就不要硬凑）
+```
+
+TeamLeader 据此决定拆解几步、建哪些 member，而不是从工具描述里猜角色名。`create_member` 传入未登记的角色时，错误信息里会列出可用角色，方便它自己纠正。
+
+发给 member 的派发消息：
 
 ```
 【任务】T2 网络设备配置
