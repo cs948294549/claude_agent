@@ -36,6 +36,13 @@ class ClaudeProcessManager {
 
       args.push('--mcp-config', process.env.MCP_CONFIG_PATH || '/app/mcp-config.json');
 
+      const systemPromptFile = process.env.SYSTEM_PROMPT_FILE
+        || '/app/claude-home/.claude/skills/role.md';
+      const fs = require('fs');
+      if (fs.existsSync(systemPromptFile)) {
+        args.push('--system-prompt-file', systemPromptFile);
+      }
+
       if (this.config.thinkingEffort) {
         args.push('--effort', this.config.thinkingEffort);
       }
