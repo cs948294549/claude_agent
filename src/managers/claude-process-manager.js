@@ -141,6 +141,13 @@ class ClaudeProcessManager {
       return;
     }
 
+    if (type === 'result') {
+      // 最终答复：中间 assistant 消息的 text 是过程叙述（"我先加载工具..."），
+      // result 字段才是这一轮的最终结论，消费者（平台）以它为准
+      handlers.onResult(typeof jsonObj.result === 'string' ? jsonObj.result : '');
+      return;
+    }
+
     if (type === 'error') {
       handlers.onError(jsonObj.message || 'Unknown Claude error');
     }

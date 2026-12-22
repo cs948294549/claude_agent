@@ -130,12 +130,17 @@ class ClaudeAgentServer {
 
     const task = () => new Promise((resolve) => {
       session.isProcessing = true;
+      let finalResult = null;
 
       const handlers = {
         onText:    (content) => sendEvent('text', { content }),
         onToolUse: (name)    => sendEvent('tool_use', { name }),
+        onResult:  (result)  => { finalResult = result; },
         onDone: () => {
-          sendEvent('done', {});
+          // done 里带最终答复（来自 CLI 的 result 字段），
+          // 之前的 text 事件是过程叙述，平台以 done.result 为准
+          const doneData = finalResult !== null ? { result: finalResult } : {};
+          sendEvent('done', doneData);
           session.isProcessing = false;
           finish();
           resolve();
